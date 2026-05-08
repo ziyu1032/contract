@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Contract Challenge | 4 Essential Contracts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2a32 0%, #0e1a1f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, -apple-system, 'Inter', sans-serif;
+            padding: 1.5rem;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(2px);
+            border-radius: 3rem;
+            padding: 1.8rem 2rem 2.5rem;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.1);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #F9E0A0, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .sub {
+            color: #cbd5e6;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+
+        .rule-badge {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 0.8rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: #b9cdff;
+        }
+
+        .rule-badge span {
+            background: #2c3e44;
+            padding: 0.2rem 0.9rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            justify-items: center;
+            margin: 2rem 0 2rem;
+        }
+
+        .card {
+            background: transparent;
+            width: 100%;
+            max-width: 320px;
+            height: 280px;
+            cursor: pointer;
+            perspective: 1600px;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .flipper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            border-radius: 28px;
+            box-shadow: 0 15px 25px -8px rgba(0,0,0,0.4);
+        }
+
+        .card.flip .flipper {
+            transform: rotateY(180deg);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 28px;
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-sizing: border-box;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .front {
+            background: linear-gradient(135deg, #fffaf2, #fff2e2);
+            border: 2px solid #ffcd7e;
+            transform: rotateY(0deg);
+            color: #2d3e50;
+            font-weight: 500;
+            font-size: 1rem;
+            line-height: 1.5;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02), 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .front p {
+            margin: 0;
+            word-break: break-word;
+        }
+
+        .front::before {
+            content: "❓";
+            font-size: 2.2rem;
+            opacity: 0.2;
+            position: absolute;
+            bottom: 12px;
+            right: 16px;
+            font-weight: normal;
+        }
+
+        .back {
+            background: radial-gradient(circle at 20% 30%, #1f5e3c, #0b3b2a);
+            transform: rotateY(180deg);
+            color: #f9f3cf;
+            justify-content: center;
+            gap: 0.6rem;
+            border: 1px solid rgba(255,215,0,0.5);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+        }
+
+        .contract-type {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(120deg, #FFE6B0, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            margin-bottom: 0.25rem;
+        }
+
+        .contract-cn {
+            font-size: 1.1rem;
+            background: rgba(0,0,0,0.5);
+            padding: 0.2rem 1rem;
+            border-radius: 50px;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+            color: #ffecb3;
+        }
+
+        .back small {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            opacity: 0.8;
+            letter-spacing: 0.5px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            background: #2c3e2f;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            color: #f0ede8;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(2px);
+            background: rgba(30, 45, 40, 0.9);
+            border: 1px solid #ffcf4a;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: #e67e22;
+            border-color: #ffdd99;
+            color: white;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:hover {
+            background: #f39c12;
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+        }
+
+        .btn:hover {
+            background: #3e5a4c;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .stats {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.85rem;
+            color: #bbccdd;
+            background: rgba(0,0,0,0.3);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+        }
+
+        .front::-webkit-scrollbar {
+            width: 4px;
+        }
+        .front::-webkit-scrollbar-track {
+            background: #ffe3b3;
+            border-radius: 4px;
+        }
+        .front::-webkit-scrollbar-thumb {
+            background: #c97e2a;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 700px) {
+            .game-container {
+                padding: 1rem 1rem 2rem;
+            }
+            .card {
+                height: 270px;
+                max-width: 280px;
+            }
+            .contract-type {
+                font-size: 1.4rem;
+            }
+            .front {
+                font-size: 0.9rem;
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-header">
+        <h1>📜 CONTRACT FLIP · 4 ESSENTIAL TYPES</h1>
+        <div class="sub">✨ Read the simple clue → Guess → Click to reveal ✨</div>
+        <div class="rule-badge">
+            <span>📄 Employment</span>
+            <span>🏠 Lease</span>
+            <span>🛒 Purchase</span>
+            <span>⚙️ Service</span>
+        </div>
+    </div>
+
+    <div id="cardsGrid" class="cards-grid"></div>
+
+    <div class="action-bar">
+        <button id="resetGameBtn" class="btn btn-primary">🔄 SHUFFLE CARDS</button>
+        <button id="resetFlipBtn" class="btn">♻️ FLIP ALL BACK</button>
+    </div>
+    <div class="stats">
+        🎓 4 contracts | Click any card to flip & check the answer
+    </div>
+</div>
+
+<script>
+    // ---------- CONTRACT TYPES (EN + CN) ----------
+    const CONTRACT_TYPES = {
+        EMPLOYMENT: { en: "Employment Contract", cn: "劳动合同" },
+        LEASE: { en: "Lease Contract", cn: "租赁合同" },
+        PURCHASE: { en: "Purchase Contract", cn: "买卖合同" },
+        SERVICE: { en: "Service Contract", cn: "服务合同" }
+    };
+
+    // ----- ONLY ONE MOST FITTING DESCRIPTION PER CONTRACT (simple, spoken English for freshmen) -----
+    const bestDescriptions = [
+        {
+            typeKey: "EMPLOYMENT",
+            desc: "You work for a company, they pay you salary every month. This paper talks about your work hours, vacation days, and health insurance."
+        },
+        {
+            typeKey: "LEASE",
+            desc: "You rent an apartment from a landlord. You pay rent on the 1st of each month. The landlord is responsible for major repairs."
+        },
+        {
+            typeKey: "PURCHASE",
+            desc: "A buyer orders goods from a seller. The paper includes price, delivery date, and what happens if the products are damaged."
+        },
+        {
+            typeKey: "SERVICE",
+            desc: "One party agrees to provide a service (like cleaning, IT support, or design). The other party pays a fee for that service."
+        }
+    ];
+
+    // Build 4 cards
+    let rawCards = bestDescriptions.map(item => {
+        const typeInfo = CONTRACT_TYPES[item.typeKey];
+        return {
+            id: Math.random(),
+            description: item.desc,
+            answerEN: typeInfo.en,
+            answerCN: typeInfo.cn
+        };
+    });
+
+    // Game state
+    let currentCards = [];
+    const gridContainer = document.getElementById('cardsGrid');
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function renderCards() {
+        if (!gridContainer) return;
+        gridContainer.innerHTML = '';
+        currentCards.forEach((cardData, idx) => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card';
+            cardDiv.setAttribute('data-card-idx', idx);
+            
+            const flipper = document.createElement('div');
+            flipper.className = 'flipper';
+            
+            // FRONT (simple english description)
+            const frontDiv = document.createElement('div');
+            frontDiv.className = 'front';
+            const descPara = document.createElement('p');
+            descPara.textContent = cardData.description;
+            frontDiv.appendChild(descPara);
+            
+            // BACK (english contract name + chinese)
+            const backDiv = document.createElement('div');
+            backDiv.className = 'back';
+            const enSpan = document.createElement('div');
+            enSpan.className = 'contract-type';
+            enSpan.textContent = cardData.answerEN;
+            const cnSpan = document.createElement('div');
+            cnSpan.className = 'contract-cn';
+            cnSpan.textContent = cardData.answerCN;
+            const hintSmall = document.createElement('small');
+            hintSmall.textContent = '🔎 Contract Type';
+            backDiv.appendChild(enSpan);
+            backDiv.appendChild(cnSpan);
+            backDiv.appendChild(hintSmall);
+            
+            flipper.appendChild(frontDiv);
+            flipper.appendChild(backDiv);
+            cardDiv.appendChild(flipper);
+            gridContainer.appendChild(cardDiv);
+        });
+    }
+
+    function resetAllFlips() {
+        const allCards = document.querySelectorAll('.card');
+        allCards.forEach(card => {
+            card.classList.remove('flip');
+        });
+    }
+
+    function newGame() {
+        // Shuffle the 4 cards
+        currentCards = rawCards.map(card => ({ ...card }));
+        currentCards = shuffleArray(currentCards);
+        renderCards();
+        // After re-render, all cards are unflipped by default (fresh DOM)
+    }
+
+    function setupFlipListener() {
+        if (!gridContainer) return;
+        gridContainer.addEventListener('click', (e) => {
+            const targetCard = e.target.closest('.card');
+            if (targetCard) {
+                targetCard.classList.toggle('flip');
+            }
+        });
+    }
+
+    function handleResetFlipOnly() {
+        resetAllFlips();
+    }
+
+    function initGame() {
+        currentCards = rawCards.map(c => ({ ...c }));
+        currentCards = shuffleArray(currentCards);
+        renderCards();
+        setupFlipListener();
+        
+        const newGameBtn = document.getElementById('resetGameBtn');
+        const resetFlipBtn = document.getElementById('resetFlipBtn');
+        if (newGameBtn) {
+            newGameBtn.addEventListener('click', () => {
+                newGame();
+            });
+        }
+        if (resetFlipBtn) {
+            resetFlipBtn.addEventListener('click', () => {
+                handleResetFlipOnly();
+            });
+        }
+    }
+
+    initGame();
+</script>
+</body>
+</html>
